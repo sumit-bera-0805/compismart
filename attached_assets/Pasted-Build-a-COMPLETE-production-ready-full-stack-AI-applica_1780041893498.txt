@@ -1,0 +1,383 @@
+Build a COMPLETE production-ready full-stack AI application called "CompiSMART".
+
+IMPORTANT:
+Do not generate pseudo code.
+Do not generate placeholders.
+Generate complete working code.
+Create all files automatically.
+Install dependencies automatically.
+Create a runnable project.
+
+PROJECT GOAL
+
+Compare:
+
+* One YouTube Short URL
+* One Instagram Reel URL
+
+using transcript analysis, engagement analytics, vector search, and AI reasoning.
+
+==================================================
+
+TECH STACK
+
+Frontend:
+
+* React
+* TypeScript
+* Vite
+* TailwindCSS
+
+Backend:
+
+* FastAPI
+
+AI:
+
+* LangChain
+* Gemini 2.5 Flash
+
+Embeddings:
+
+* BAAI/bge-small-en-v1.5
+
+Vector Database:
+
+* Qdrant
+
+Streaming:
+
+* Server Sent Events (SSE)
+
+Deployment:
+
+* Docker
+* Google Cloud Run compatible
+
+==================================================
+
+FEATURES
+
+1. INPUT SECTION
+
+Allow user to enter:
+
+YouTube URL
+Instagram Reel URL
+
+Button:
+Analyze Videos
+
+==================================================
+
+2. METADATA EXTRACTION
+
+YouTube:
+
+Extract:
+
+* title
+* creator
+* subscribers
+* views
+* likes
+* comments
+* upload date
+* duration
+* hashtags
+
+Use:
+
+youtube-transcript-api
+yt-dlp
+
+Instagram:
+
+Extract:
+
+* creator
+* follower count
+* views
+* likes
+* comments
+* duration
+* hashtags
+* upload date
+
+Use:
+
+Apify Instagram Scraper API
+
+==================================================
+
+3. TRANSCRIPT EXTRACTION
+
+YouTube:
+
+1. youtube-transcript-api
+
+fallback:
+
+2. yt-dlp subtitles
+
+fallback:
+
+3. Whisper
+
+Instagram:
+
+1. caption extraction
+
+fallback:
+
+2. Deepgram transcription
+
+Return transcript with timestamps.
+
+==================================================
+
+4. ENGAGEMENT RATE
+
+Formula:
+
+(likes + comments) / views * 100
+
+Show engagement rate for both videos.
+
+==================================================
+
+5. RAG PIPELINE
+
+Chunk transcripts:
+
+chunk size = 500
+overlap = 100
+
+Generate embeddings using:
+
+BAAI/bge-small-en-v1.5
+
+Store in:
+
+Qdrant
+
+Collection:
+
+video_comparison
+
+Metadata:
+
+video_id
+chunk_id
+timestamp
+platform
+
+==================================================
+
+6. LANGCHAIN RAG
+
+Question
+
+→ Retriever
+
+→ Qdrant
+
+→ Gemini
+
+→ Answer
+
+==================================================
+
+7. MEMORY
+
+Remember previous chat messages.
+
+User can ask:
+
+Why did Video A perform better?
+
+Then ask:
+
+How can Video B improve?
+
+System should remember context.
+
+==================================================
+
+8. SOURCE CITATIONS
+
+Every answer must include:
+
+Video A/B
+Chunk ID
+Timestamp
+
+Example:
+
+Source:
+Video A
+Chunk A_3
+00:10-00:22
+
+==================================================
+
+9. STREAMING
+
+Implement SSE streaming.
+
+Responses must appear token-by-token.
+
+==================================================
+
+10. CHAT QUESTIONS
+
+Support:
+
+Why did Video A get more engagement?
+
+What is engagement rate?
+
+Compare first 5 seconds hook.
+
+Compare storytelling.
+
+Compare pacing.
+
+Compare CTA.
+
+Suggest improvements.
+
+Compare audience retention triggers.
+
+==================================================
+
+11. UI
+
+Top Section:
+
+Video A Card
+
+Video B Card
+
+Show:
+
+Thumbnail
+Creator
+Views
+Likes
+Comments
+Followers
+Duration
+Engagement Rate
+
+Bottom Section:
+
+AI Chat Panel
+
+Features:
+
+Streaming
+Chat history
+Source citations
+Loading states
+
+Modern dark theme.
+
+Responsive design.
+
+==================================================
+
+12. BACKEND ENDPOINTS
+
+POST /analyze
+
+POST /chat
+
+GET /health
+
+==================================================
+
+13. CACHING
+
+Implement:
+
+Redis caching
+
+Cache:
+
+metadata
+transcripts
+embeddings
+
+==================================================
+
+14. PROJECT STRUCTURE
+
+frontend/
+
+backend/
+
+docker/
+
+README.md
+
+.env.example
+
+docker-compose.yml
+
+==================================================
+
+15. README
+
+Generate:
+
+Setup instructions
+
+Architecture diagram
+
+Data flow
+
+Deployment instructions
+
+Scaling strategy
+
+Cost optimization strategy
+
+==================================================
+
+16. SCALABILITY
+
+Explain in README:
+
+How system supports:
+
+1000 creators/day
+
+10000 creators/day
+
+using:
+
+Redis
+Background workers
+Qdrant scaling
+Autoscaling containers
+
+==================================================
+
+17. FINAL REQUIREMENT
+
+After generating all files:
+
+Run project.
+
+Fix all build errors.
+
+Fix all import issues.
+
+Verify frontend starts successfully.
+
+Verify backend starts successfully.
+
+Verify API endpoints work.
+
+Generate complete runnable project.

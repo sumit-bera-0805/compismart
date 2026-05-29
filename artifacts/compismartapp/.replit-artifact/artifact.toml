@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "CompiSMART"
+version = "1.0.0"
+id = "artifacts/compismartapp"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19509
+
+[services.development]
+run = "pnpm --filter @workspace/compismartapp run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/compismartapp", "run", "build" ]
+publicDir = "artifacts/compismartapp/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19509"
+BASE_PATH = "/"

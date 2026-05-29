@@ -1,0 +1,295 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: CompiSMART API - AI-powered YouTube vs Instagram Reel comparison
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: analysis
+    description: Video analysis operations
+  - name: chat
+    description: AI chat operations
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /analyze:
+    post:
+      operationId: startAnalysis
+      tags: [analysis]
+      summary: Start a video comparison analysis
+      description: Accepts YouTube Short and Instagram Reel URLs, extracts metadata, transcripts, and stores embeddings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalysisInput"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoAnalysis"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /analyses:
+    get:
+      operationId: listAnalyses
+      tags: [analysis]
+      summary: List recent analyses
+      description: Returns the most recent video comparison analyses
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: List of analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VideoAnalysis"
+
+  /analyses/{id}:
+    get:
+      operationId: getAnalysis
+      tags: [analysis]
+      summary: Get a specific analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoAnalysis"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /chat:
+    post:
+      operationId: sendChat
+      tags: [chat]
+      summary: Send a chat message and get AI response
+      description: Sends a message to the AI using RAG over the video transcripts. Returns streaming response via SSE.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /chat/stream:
+    post:
+      operationId: streamChat
+      tags: [chat]
+      summary: Stream a chat response via SSE
+      description: Returns a Server-Sent Events stream with token-by-token AI response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    AnalysisInput:
+      type: object
+      required: [youtube_url, instagram_url]
+      properties:
+        youtube_url:
+          type: string
+          description: YouTube Short URL
+        instagram_url:
+          type: string
+          description: Instagram Reel URL
+
+    VideoMetadata:
+      type: object
+      required: [platform, url, creator, views, likes, comments, engagement_rate]
+      properties:
+        platform:
+          type: string
+          enum: [youtube, instagram]
+        url:
+          type: string
+        title:
+          type: ["string", "null"]
+        creator:
+          type: string
+        subscribers:
+          type: ["integer", "null"]
+        follower_count:
+          type: ["integer", "null"]
+        views:
+          type: integer
+        likes:
+          type: integer
+        comments:
+          type: integer
+        duration:
+          type: ["integer", "null"]
+        hashtags:
+          type: array
+          items:
+            type: string
+        upload_date:
+          type: ["string", "null"]
+        thumbnail_url:
+          type: ["string", "null"]
+        engagement_rate:
+          type: number
+        transcript_available:
+          type: boolean
+
+    ChatSource:
+      type: object
+      required: [video, chunk_id, timestamp]
+      properties:
+        video:
+          type: string
+          enum: ["A", "B"]
+        chunk_id:
+          type: string
+        timestamp:
+          type: string
+        content:
+          type: ["string", "null"]
+
+    ChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatSource"
+
+    VideoAnalysis:
+      type: object
+      required: [id, youtube_url, instagram_url, status, created_at]
+      properties:
+        id:
+          type: string
+        youtube_url:
+          type: string
+        instagram_url:
+          type: string
+        video_a:
+          $ref: "#/components/schemas/VideoMetadata"
+        video_b:
+          $ref: "#/components/schemas/VideoMetadata"
+        status:
+          type: string
+          enum: [pending, processing, complete, error]
+        error_message:
+          type: ["string", "null"]
+        created_at:
+          type: string
+
+    ChatInput:
+      type: object
+      required: [analysis_id, message]
+      properties:
+        analysis_id:
+          type: string
+        message:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+
+    ChatResponse:
+      type: object
+      required: [response, sources]
+      properties:
+        response:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatSource"
